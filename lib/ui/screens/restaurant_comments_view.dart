@@ -37,58 +37,59 @@ class _RestaurantCommentsViewState extends State<RestaurantCommentsView> {
   }
 
   Future<void> _openCommentForm() async {
-    final result = await showModalBottomSheet<RestaurantComment>(
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (ctx) => const RestaurantCommentsForm(),
+      builder: (ctx) => RestaurantCommentsForm(
+        onCommentAdded: (stars, feedback) {
+          final comment = RestaurantComment(
+            feedback: feedback,
+            star: stars,
+          );
+          setState(() {
+            _comments.add(comment);
+          });
+          if (widget.onCommentAdded != null) widget.onCommentAdded!(comment);
+        },
+      ),
     );
-
-    if (result != null) {
-      setState(() {
-        _comments.add(result);
-      });
-      if (widget.onCommentAdded != null) widget.onCommentAdded!(result);
-    }
   }
 
   double _avgStars() {
     if (_comments.isEmpty) return 0.0;
-    final total = _comments.map((comment) => comment.star).reduce((i, j) => i + j);
+    final total = _comments
+        .map((comment) => comment.star)
+        .reduce((i, j) => i + j);
     return total / _comments.length;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-      ),
+      appBar: AppBar(),
       body: Column(
         children: [
           Container(
             height: 130,
             padding: EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.blue,
-            ),
+            decoration: BoxDecoration(color: Colors.blue),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  widget.restaurant.name,
-                  style: TextStyle(
-                    fontSize: 25,
-                  ),
-                ),
+                Text(widget.restaurant.name, style: TextStyle(fontSize: 25)),
                 Text(widget.restaurant.address),
                 SizedBox(height: 5),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    RestaurantTypeChip(type: widget.restaurant.type.name, color: widget.restaurant.type.color),
+                    RestaurantTypeChip(
+                      type: widget.restaurant.type.name,
+                      color: widget.restaurant.type.color,
+                    ),
                     SizedBox(width: 8),
                     StarsChip(number: _avgStars()),
                   ],
-                )
+                ),
               ],
             ),
           ),
@@ -102,7 +103,10 @@ class _RestaurantCommentsViewState extends State<RestaurantCommentsView> {
                       final c = _comments[index];
                       return Container(
                         margin: EdgeInsets.only(bottom: 12),
-                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.grey[200],
                           borderRadius: BorderRadius.circular(10),
@@ -124,7 +128,7 @@ class _RestaurantCommentsViewState extends State<RestaurantCommentsView> {
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.blue,
-        shape:  CircleBorder(),
+        shape: CircleBorder(),
         onPressed: _openCommentForm,
         child: const Icon(Icons.add, color: Colors.white, size: 28),
       ),
